@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizan - Transistors - SKY130</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/plotly.js"></script>
+</head>
+<body>
+<header>
+  <h1>Mizan <span id="tagline">gm/ID design explorer, SKY130 and ngspice</span></h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="devices" aria-selected="true">Transistors</button>
+    <button role="tab" data-tab="space" aria-selected="false">Design space</button>
+    <button role="tab" data-tab="check" aria-selected="false">Verify</button>
+  </nav>
+  <button id="theme" class="quiet" title="Switch between light and dark">Theme</button>
+</header>
+<div id="toast" role="alert" hidden></div>
+
+<main id="devices">
+  <div class="filters">
+    <label>Device <select id="d-dev"></select></label>
+    <label>Finger width <select id="d-wf"></select></label>
+    <label>VDS (V) <input id="d-vds" type="number" value="0.9" min="0.05" max="1.8" step="0.05"></label>
+    <label>VSB (V) <input id="d-vsb" type="number" value="0" min="0" max="1" step="0.05"></label>
+    <label>Horizontal axis <select id="d-x"><option value="gmid">gm/ID</option><option value="jd">ID/W</option></select></label>
+    <fieldset><legend>Lengths (um), up to 6</legend><div id="d-L" class="chips"></div></fieldset>
+  </div>
+  <div class="split wide-left">
+    <div class="charts">
+      <figure><figcaption>Inversion level <small>gm/ID against current density</small></figcaption><div id="c-jd" class="plot"></div></figure>
+      <figure><figcaption>Intrinsic gain <small>gm/gds</small></figcaption><div id="c-av" class="plot"></div></figure>
+      <figure><figcaption>Transit frequency <small>fT = gm / 2&pi;Cgg</small></figcaption><div id="c-ft" class="plot"></div></figure>
+      <figure><figcaption>Saturation voltage <small>VDSAT from the model</small></figcaption><div id="c-vdsat" class="plot"></div></figure>
+    </div>
+    <aside class="panel">
+      <h2>Size one transistor</h2>
+      <p class="hint">Uses the device, finger width, VDS and VSB chosen above.</p>
+      <form id="calc">
+        <div class="row"><select id="k-inv" aria-label="Inversion choice">
+          <option value="gmid">gm/ID (1/V)</option><option value="vstar">V* (mV)</option><option value="jd">ID/W (uA/um)</option>
+          <option value="vgs">VGS (V)</option><option value="ft">fT (GHz)</option></select><input id="k-invv" type="number" step="any" value="15"></div>
+        <div class="row"><select id="k-mag" aria-label="Size choice">
+          <option value="ID">ID (uA)</option><option value="gm">gm (uS)</option><option value="W">W (um)</option></select>
+          <input id="k-magv" type="number" step="any" value="10"></div>
+        <div class="row"><select id="k-len" aria-label="Length choice">
+          <option value="L">L (um)</option><option value="gain">Shortest L with gm/gds of</option></select>
+          <select id="k-L"></select><input id="k-gain" type="number" step="any" value="80" hidden></div>
+        <button class="main">Calculate</button>
+      </form>
+      <div id="k-out"></div>
+    </aside>
+  </div>
+</main>
+
+<main id="space" hidden>
+  <div class="split wide-right">
+    <aside class="panel">
+      <h2>Circuit</h2>
+      <select id="s-topo" class="full" aria-label="Circuit"></select>
+      <p id="s-blurb" class="hint"></p>
+      <h3>Conditions</h3><div id="s-env" class="grid2"></div>
+      <h3>Transistor types</h3><div id="s-flav" class="grid2"></div>
+      <h3>Design choices <small>low to high; equal values fix one</small></h3><div id="s-knobs"></div>
+      <h3>Sweep</h3>
+      <div class="row"><select id="s-mode" aria-label="Sampling"><option value="random">Random</option><option value="grid">Full grid</option></select>
+        <input id="s-n" type="number" value="20000" min="100" max="200000" step="1000" aria-label="Number of designs"></div>
+      <button id="s-run" class="main full">Build design database</button>
+      <progress id="s-prog" max="1" value="0" hidden></progress>
+    </aside>
+    <section>
+      <div class="panel" id="s-specpanel">
+        <div class="head"><h2>Specs</h2>
+          <select id="s-add" aria-label="Add a spec"></select>
+          <button id="s-example" class="quiet" title="5 pF load, 20 uA, 32 dB, 5 MHz, 70 degrees">Load example specs</button></div>
+        <div id="s-specs"></div>
+        <p id="s-count" class="count">No designs yet. Choose a circuit and build the database.</p>
+      </div>
+      <div class="panel">
+        <div class="filters tight">
+          <label>Horizontal <select id="s-x"></select></label>
+          <label>Vertical <select id="s-y"></select></label>
+          <label>Colour <select id="s-c"></select></label>
+          <label>Best means <select id="s-goal"></select></label>
+          <button id="s-best">Pick best</button>
+          <button id="s-refine" title="Adds 5,000 designs near the best ones so far">Refine near best</button>
+        </div>
+        <div id="s-plot" class="plot big"></div>
+        <p class="hint">Click a point to open the design. Grey points open only while no design meets every spec. Pareto front: no passing design is better on one axis without losing on the other.</p>
+      </div>
+      <div id="s-design" class="panel" hidden>
+        <div class="head"><h2 id="s-dtitle"></h2><button id="s-verify" class="main">Simulate in ngspice</button></div>
+        <div id="s-schem"></div>
+        <div class="split even"><div id="s-devs" class="scroll"></div><div id="s-mets" class="scroll"></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="check" hidden>
+  <p id="v-empty" class="panel">Pick a design in the design space, then press "Simulate in ngspice".</p>
+  <div id="v-body" hidden>
+    <div class="filters">
+      <strong id="v-title"></strong>
+      <label>Process corner <select id="v-corner"></select></label>
+      <label>Save as <input id="v-name" type="text" value="my_ota" maxlength="40"></label>
+      <button id="v-save">Save design files</button>
+      <button id="v-net" class="quiet">Show netlist</button>
+    </div>
+    <pre id="v-netlist" hidden></pre>
+    <div class="split results">
+      <div class="panel"><h2>Predicted against simulated</h2>
+        <p id="v-note" class="hint"></p><div id="v-rows" class="scroll"></div></div>
+      <div>
+        <figure><figcaption>Open-loop gain (dB)</figcaption><div id="v-mag" class="plot"></div></figure>
+        <figure><figcaption>Open-loop phase (degrees)</figcaption><div id="v-ph" class="plot"></div></figure>
+        <figure id="v-stepbox"><figcaption>Unity-gain buffer step (V)</figcaption><div id="v-step" class="plot"></div></figure>
+      </div>
+    </div>
+    <div class="panel"><h2>Transistor operating points</h2><div id="v-dev" class="scroll"></div></div>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

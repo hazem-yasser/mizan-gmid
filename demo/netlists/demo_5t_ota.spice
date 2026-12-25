@@ -1,0 +1,10 @@
+* 5T OTA, PMOS input. Sizes in um. Port ib takes the 10 uA reference current
+* (pull it out of ib if MB is a PMOS, push it in if MB is an NMOS).
+.subckt ota inp inn out vdd gnd ib
+XM1 x inp tail tail sky130_fd_pr__pfet_01v8_lvt w=285 l=1.5 nf=57 ad=42.05 as=42.05 pd=306.82 ps=306.82
+XM2 out inn tail tail sky130_fd_pr__pfet_01v8_lvt w=285 l=1.5 nf=57 ad=42.05 as=42.05 pd=306.82 ps=306.82
+XM3 x x gnd gnd sky130_fd_pr__nfet_01v8_lvt w=10 l=1.5 nf=5 ad=1.74 as=1.74 pd=13.74 ps=13.74
+XM4 out x gnd gnd sky130_fd_pr__nfet_01v8_lvt w=10 l=1.5 nf=5 ad=1.74 as=1.74 pd=13.74 ps=13.74
+XM5 tail ib vdd vdd sky130_fd_pr__pfet_01v8 w=74 l=2 nf=37 ad=11.02 as=11.02 pd=87.02 ps=87.02
+XMB ib ib vdd vdd sky130_fd_pr__pfet_01v8 w=38 l=2 nf=19 ad=5.8 as=5.8 pd=45.8 ps=45.8
+.ends ota

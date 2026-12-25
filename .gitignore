@@ -1,0 +1,13 @@
+# Settings of this computer
+config.ini
+# Tables, simulations and logs: rebuilt by the app
+data/
+# Saved designs: their testbenches hold full paths to the PDK
+designs/
+# Private notes
+STATUS.md
+interview_notes.md
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

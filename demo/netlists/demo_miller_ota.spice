@@ -1,0 +1,14 @@
+* Two-stage Miller OTA, NMOS input. Sizes in um. Port ib takes the 10 uA reference current
+* (pull it out of ib if MB is a PMOS, push it in if MB is an NMOS).
+.subckt ota inp inn out vdd gnd ib
+XM1 x inn tail gnd sky130_fd_pr__nfet_01v8 w=18 l=0.5 nf=9 ad=2.9 as=2.9 pd=22.9 ps=22.9
+XM2 o1 inp tail gnd sky130_fd_pr__nfet_01v8 w=18 l=0.5 nf=9 ad=2.9 as=2.9 pd=22.9 ps=22.9
+XM3 x x vdd vdd sky130_fd_pr__pfet_01v8 w=26 l=0.5 nf=13 ad=4.06 as=4.06 pd=32.06 ps=32.06
+XM4 o1 x vdd vdd sky130_fd_pr__pfet_01v8 w=26 l=0.5 nf=13 ad=4.06 as=4.06 pd=32.06 ps=32.06
+XM5 tail ib gnd gnd sky130_fd_pr__nfet_01v8 w=24 l=2 nf=12 ad=3.48 as=4.06 pd=27.48 ps=32.06
+XM6 out o1 vdd vdd sky130_fd_pr__pfet_01v8 w=315 l=0.5 nf=63 ad=46.4 as=46.4 pd=338.56 ps=338.56
+XM7 out ib gnd gnd sky130_fd_pr__nfet_01v8 w=120 l=2 nf=60 ad=17.4 as=17.98 pd=137.4 ps=141.98
+XMB ib ib gnd gnd sky130_fd_pr__nfet_01v8 w=6 l=2 nf=3 ad=1.16 as=1.16 pd=9.16 ps=9.16
+Rrz o1 z 344.571
+Ccc z out 3.2137e-12
+.ends ota
