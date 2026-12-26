@@ -278,5 +278,8 @@ run includes an 85-second load of the complete SKY130 library; later runs use ca
 ## Credits
 
 The 5T OTA specs follow a 180 nm example from Dr. Hesham Omran's Analog IC Design course. Software and process data
-that Mizan uses, with their licences, are in [THIRD_PARTY.md](THIRD_PARTY.md). No licence has been chosen for this code
-yet, so please ask before reusing it.
+that Mizan uses, with their licences, are in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
